@@ -55,6 +55,12 @@
 .story-why[open] .sw-more{display:none}
 
 .r.nr{opacity:.4;font-size:13px}
+
+.i-ask-b{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;animation:fadein 1.2s ease 1.2s both}
+.i-ask-b .btn{min-width:220px;padding:12px 20px}
+.i-ask-b .link{font-size:14px;color:var(--ink-2)}
+.i-ask-n{font-size:12px;color:var(--ink-2);opacity:.7}
+.intro.asking{cursor:default}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500&display=swap">
@@ -562,8 +568,10 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
     <section class="islide"><div class="i-seal">經</div><h2 class="i-t">불경은 부처님의 말씀이에요</h2><p class="i-s">2,500년 전부터 전해 온, 마음을 다루는 오래된 지혜예요. 종교가 없어도 괜찮아요.</p></section>
     <section class="islide" hidden><div class="i-seal">寫</div><h2 class="i-t">쓰며 새기는 사경,<br>읽으며 새기는 독송</h2><p class="i-s">경전을 한 글자씩 옮겨 쓰는 사경도, 소리 내어 읽는 독송도 오래된 수행이에요. 잘하는 것보다 한 글자에 마음을 모으는 게 중요해요.</p></section>
     <section class="islide" hidden><div class="i-seal">一</div><h2 class="i-t">하루 한 줄이면 충분해요</h2><p class="i-s">짧은 한 줄을 쓰거나 읽고, 오늘의 마음을 한 줄 남겨요. 그날 기분에 따라 골라도 돼요.</p></section>
+    <section class="islide i-ask" hidden><div class="i-seal">信</div><h2 class="i-t">하루 세 번, 편지가 와요</h2><p class="i-s">오전 10시, 오후 2시, 저녁 8시 반에 부처님 말씀과 마음을 쉬게 하는 한 줄을 편지로 보내 드려요. 알림으로 받아 볼까요?</p>
+      <div class="i-ask-b"><button class="btn solid" id="ask-yes">편지 받을게요</button><button class="link" id="ask-no">나중에 할게요</button><span class="i-ask-n">설정에서 언제든 시간을 바꾸거나 끌 수 있어요</span></div></section>
   </div>
-  <div class="intro-dots" id="intro-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <div class="intro-dots" id="intro-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   <button class="btn solid intro-go" id="intro-go">다음</button>
 </div>
 
@@ -1814,7 +1822,7 @@ ev:[
 ]};
 
 const LSLOT={am:{name:"오전 편지",ic:"🌤",t:"10:00",d:"오늘의 말씀과 풀이, 짧은 편지"},pm:{name:"오후 쉼표",ic:"🍵",t:"14:00",d:"숨을 고르는 한두 줄"},ev:{name:"저녁 회향",ic:"🌙",t:"20:30",d:"하루를 돌아보는 질문 하나"}};
-function lprefs(){const p=mem.prefs.letters||{},o={};Object.keys(LSLOT).forEach(k=>{const q=p[k]||{};o[k]={on:q.on!=null?!!q.on:true,t:q.t||LSLOT[k].t}});return o}
+function lprefs(){const p=mem.prefs.letters||{},o={};Object.keys(LSLOT).forEach(k=>{const q=p[k]||{};o[k]={on:q.on!=null?!!q.on:false,t:q.t||LSLOT[k].t}});return o}
 const lmin=t=>{const a=String(t).split(":");return(+a[0]||0)*60+(+a[1]||0)};
 const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 function letterOf(slot,d){const a=LETTERS[slot];return a[((dayNo(d)%a.length)+a.length)%a.length]}
@@ -1980,12 +1988,16 @@ chips("bg-chips",BG,"bg");chips("key-chips",KS,"key");
 renderJourney();updWishBtn();renderAds();renderBuys();if(mem.cur&&JOURNEYS[mem.cur])setupToday();else showStart();
 setTimeout(reconcilePlay,1500);
 renderRecord();
-(function(){if(mem.intro||mem.cur||Object.keys(mem.entries).length)return;
-  const I=$("intro"),sl=[...I.querySelectorAll(".islide")],dots=[...I.querySelectorAll(".intro-dots i")];let k=0;I.hidden=false;
+(function(){const fresh=!(mem.intro||mem.cur||Object.keys(mem.entries).length),asked=!!mem.prefs.letters;
+  const I=$("intro"),sl=[...I.querySelectorAll(".islide")],dots=[...I.querySelectorAll(".intro-dots i")],L=sl.length-1;let k=0;
   const close=()=>{mem.intro=true;persist();I.classList.add("out");setTimeout(()=>{I.hidden=true},800)};
-  const show=n=>{k=n;sl.forEach((x,i)=>x.hidden=i!==k);dots.forEach((d,i)=>d.classList.toggle("on",i===k));$("intro-go").textContent=k===sl.length-1?"시작하기":"다음"};
-  const next=()=>{if(k<sl.length-1)show(k+1);else close()};
-  I.addEventListener("click",e=>{if(e.target.id==="intro-skip"){close();return}next()});
+  const show=n=>{k=n;sl.forEach((x,i)=>x.hidden=i!==k);dots.forEach((d,i)=>d.classList.toggle("on",i===k));const a=k===L;$("intro-go").hidden=a;$("intro-skip").hidden=a;I.classList.toggle("asking",a);$("intro-go").textContent="다음"};
+  const next=()=>{if(k<L)show(k+1)};
+  const answer=yes=>{const q={};Object.keys(LSLOT).forEach(x=>q[x]={on:yes,t:LSLOT[x].t});mem.prefs.letters=q;persist();renderLRows();renderEnv();
+    if(yes&&typeof pushOn==="function"&&pushOK())pushOn();else if(typeof renderPush==="function")renderPush();close()};
+  I.addEventListener("click",e=>{const id=e.target.id;if(id==="ask-yes"){answer(true);return}if(id==="ask-no"){answer(false);return}if(I.classList.contains("asking"))return;if(id==="intro-skip"){show(L);return}next()});
+  if(fresh){I.hidden=false;show(0)}else if(!asked){I.hidden=false;$("intro-dots").hidden=true;show(L)}
+  window.dev_askReplay=()=>{delete mem.prefs.letters;I.classList.remove("out");I.hidden=false;$("intro-dots").hidden=true;show(L)};
   window.dev_introReplay=()=>{mem.intro=false;I.classList.remove("out");I.hidden=false;show(0)};
 })();
 (function(){const SP=$("splash"),first=!mem.seen,n=streak(),t0=performance.now();
