@@ -728,7 +728,7 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
         <p>부처님의 말씀과 마음을 쉬게 하는 문장을 편지로 배달해 드려요. 하루 한 번부터 세 번까지 원하는 만큼 받아요.</p>
         <div class="lrows" id="lrows"></div>
         <div class="lpush"><p class="note" id="lnote"></p>
-          <div class="lpush-b"><button class="btn solid" id="lp-on" hidden>휴대폰 알림으로 받기</button><button class="link" id="lp-test" hidden>시험 편지 받아 보기</button><button class="link" id="lp-off" hidden>알림 끄기</button></div></div>
+          <div class="lpush-b"><button class="link" id="lp-on" hidden>알림 허용하기</button><button class="link" id="lp-test" hidden>시험 편지 받아 보기</button></div></div>
       </div>
       <details class="group story-why">
         <summary><h2>한줄 불경을 만든 이유</h2>
@@ -1899,7 +1899,7 @@ async function shareLetter(){if(!LCUR)return;const m=$("lt-msg");const x=LCUR.x;
   catch(e){if(e&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(txt);m.textContent="편지 글을 복사했어요. 원하는 곳에 붙여 넣어 나눠 보세요."}catch(_){m.textContent="이 기기에서는 나누기를 할 수 없어요."}m.hidden=false}}
 function renderLRows(){const p=lprefs();$("lrows").innerHTML=Object.keys(LSLOT).map(k=>{const s=LSLOT[k];
   return '<div class="lrow"><span class="nm"><b>'+s.ic+" "+s.name+'</b><span>'+s.d+'</span></span><input type="time" id="lt-t-'+k+'" value="'+p[k].t+'" aria-label="'+s.name+' 시간"'+(p[k].on?"":" disabled")+'><label class="sw"><input type="checkbox" id="lt-on-'+k+'" aria-label="'+s.name+' 받기"'+(p[k].on?" checked":"")+'><i></i></label></div>'}).join("");
-  Object.keys(LSLOT).forEach(k=>{const save=()=>{const q=lprefs();q[k]={on:$("lt-on-"+k).checked,t:$("lt-t-"+k).value||LSLOT[k].t};mem.prefs.letters=q;persist();$("lt-t-"+k).disabled=!q[k].on;renderEnv();if(typeof pushSync==="function")pushSync()};
+  Object.keys(LSLOT).forEach(k=>{const save=()=>{const q=lprefs();q[k]={on:$("lt-on-"+k).checked,t:$("lt-t-"+k).value||LSLOT[k].t};mem.prefs.letters=q;persist();$("lt-t-"+k).disabled=!q[k].on;renderEnv();if(typeof pushAuto==="function")pushAuto()};
     $("lt-on-"+k).addEventListener("change",save);$("lt-t-"+k).addEventListener("change",save)})}
 $("lenv").addEventListener("click",()=>{const e=$("lenv");openLetter(e.dataset.slot,parseK(e.dataset.d))});
 $("lt-close").addEventListener("click",closeLetter);
@@ -1919,25 +1919,30 @@ async function pushSub(){try{const r=await navigator.serviceWorker.ready;return 
 function pushSlots(){const p=lprefs(),o={};Object.keys(LSLOT).forEach(k=>o[k]=p[k].on?p[k].t:null);return o}
 async function pushPost(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({}))}
 async function pushSync(sub){sub=sub||await pushSub();if(!sub)return;try{await pushPost("/push/sub",{sub:sub.toJSON(),slots:pushSlots(),tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||"Asia/Seoul"})}catch(e){}}
-async function renderPush(msg){const n=$("lnote"),on=$("lp-on"),t=$("lp-test"),off=$("lp-off");on.hidden=t.hidden=off.hidden=true;
+const anyOn=()=>{const p=lprefs();return Object.keys(LSLOT).some(k=>p[k].on)};
+async function renderPush(msg){const n=$("lnote"),on=$("lp-on"),t=$("lp-test");on.hidden=t.hidden=true;
   if(!pushOK()){n.textContent=REAL?"이 기기에서는 휴대폰 알림을 받을 수 없어요. 정한 시간이 지나면 오늘 화면 위에 편지가 놓여 있어요.":"미리보기에서는 휴대폰 알림을 받을 수 없어요. 정한 시간이 지나면 오늘 화면 위에 편지가 놓여 있어요.";return}
+  if(!anyOn()){n.textContent=msg||"켜 둔 편지가 없어요. 받고 싶은 시간을 켜 주세요.";return}
   if(Notification.permission==="denied"){n.textContent="휴대폰 설정에서 한줄 불경 알림이 꺼져 있어요. 설정 → 애플리케이션 → 한줄 불경 → 알림에서 켜 주세요.";return}
   const sub=await pushSub();
-  if(sub){n.textContent=msg||"✓ 정한 시간에 휴대폰으로 편지가 배달돼요.";t.hidden=off.hidden=false}
-  else{n.textContent=msg||"켜 두면 정한 시간에 휴대폰으로 편지가 배달돼요. 앱을 열지 않아도 받을 수 있어요.";on.hidden=false}}
+  if(sub){n.textContent=msg||"✓ 켜 둔 시간에 휴대폰으로 편지가 와요.";t.hidden=false}
+  else{n.textContent=msg||"휴대폰 알림을 허용하면 앱을 열지 않아도 편지가 와요.";on.hidden=false}}
 async function pushOn(){const b=$("lp-on");b.disabled=true;
-  try{const p=await Notification.requestPermission();if(p!=="granted"){b.disabled=false;return renderPush(p==="denied"?null:"알림을 허용해야 편지를 받을 수 있어요.")}
+  try{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p!=="granted"){b.disabled=false;return renderPush(p==="denied"?null:"알림을 허용해야 휴대폰으로 편지가 와요.")}
     const r=await navigator.serviceWorker.ready;const sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8key(PUSH_KEY)});
-    await pushSync(sub);b.disabled=false;renderPush("✓ 알림을 켰어요. 정한 시간에 편지가 배달돼요.")}
+    await pushSync(sub);b.disabled=false;renderPush()}
   catch(e){b.disabled=false;renderPush("알림을 켜지 못했어요. 잠시 뒤에 다시 시도해 주세요.")}}
-async function pushOff(){const sub=await pushSub();if(sub){try{await pushPost("/push/unsub",{sub:sub.toJSON()})}catch(e){}try{await sub.unsubscribe()}catch(e){}}renderPush("휴대폰 알림을 껐어요. 편지는 앱을 열면 오늘 화면에 놓여 있어요.")}
+async function pushOff(){const sub=await pushSub();if(sub){try{await pushPost("/push/unsub",{sub:sub.toJSON()})}catch(e){}try{await sub.unsubscribe()}catch(e){}}renderPush()}
+async function pushAuto(){if(!pushOK())return renderPush();if(!anyOn())return pushOff();
+  if(Notification.permission==="denied")return renderPush();
+  if(await pushSub()){await pushSync();return renderPush()}
+  return pushOn()}
 async function pushTest(){const sub=await pushSub();if(!sub)return renderPush();const p=lprefs();const slot=Object.keys(LSLOT).find(k=>p[k].on)||"am";
   $("lnote").textContent="시험 편지를 보내고 있어요…";
   try{await pushSync(sub);const r=await pushPost("/push/test",{sub:sub.toJSON(),slot});renderPush(r.ok?"시험 편지를 보냈어요. 몇 초 안에 알림이 오는지 봐 주세요.":"보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.")}
   catch(e){renderPush("보내지 못했어요. 인터넷 연결을 확인해 주세요.")}}
-$("lp-on").addEventListener("click",pushOn);$("lp-off").addEventListener("click",pushOff);$("lp-test").addEventListener("click",pushTest);
-if(pushOK()){navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.letter&&LSLOT[d.letter])openLetter(d.letter,parseK(d.d||TODAY))});pushSync()}
-renderPush();
+$("lp-on").addEventListener("click",pushOn);$("lp-test").addEventListener("click",pushTest);
+if(pushOK()){navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.letter&&LSLOT[d.letter])openLetter(d.letter,parseK(d.d||TODAY))});if(anyOn()&&Notification.permission==="granted")pushAuto();else{pushSync();renderPush()}}else renderPush();
 
 (function(){const arm=()=>{try{history.pushState({hj:1},"")}catch(e){}},vis=id=>{const e=$(id);return!!e&&!e.hidden};
   function back(){
