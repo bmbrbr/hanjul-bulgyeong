@@ -23,6 +23,7 @@ HEAD = '''<script>window.TOSS=true;document.documentElement.classList.add("toss"
 html.toss{padding-top:0!important}
 html.toss .app{padding-top:8px}
 html.toss #brand{display:none}
+html.toss #st-back,html.toss #pd-moods,html.toss #lt-close,html.toss #sheet-close,html.toss #story-close,html.toss #pay-close,html.toss #login-close{display:none!important}
 html.toss #acct-group,html.toss .lpush-b,html.toss #story-open,html.toss .pay-fine{display:none!important}
 .tx-modal{position:fixed;inset:0;z-index:200;background:rgba(20,16,12,.45);display:flex;align-items:flex-end;justify-content:center}
 .tx-modal[hidden]{display:none}
@@ -82,7 +83,7 @@ s = s.replace(' target="_blank" rel="noopener"', '')
 
 # back: Toss backEvent instead of history trick
 rep('arm();addEventListener("popstate",()=>{if(back())arm();else history.back()})})();',
-    'if(TOSS&&window.AIT){try{AIT.graniteEvent.addEventListener("backEvent",{onEvent:()=>{if(!back())askExit()}})}catch(e){}}else{arm();addEventListener("popstate",()=>{if(back())arm();else history.back()})}})();')
+    'if(TOSS){let lb=0;const onBack=()=>{const t=Date.now();if(t-lb<400)return;lb=t;if(!back())askExit()};arm();addEventListener("popstate",()=>{arm();onBack()});try{AIT.graniteEvent.addEventListener("backEvent",{onEvent:onBack})}catch(e){}}else{arm();addEventListener("popstate",()=>{if(back())arm();else history.back()})}})();')
 
 HELP = r'''
 /* ---------- 앱인토스 ---------- */
@@ -90,7 +91,7 @@ let toastT=null;
 function toast(t){const e=document.getElementById("tx-toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
 function askExit(){const m=document.getElementById("tx-exit");if(!m.hidden){m.hidden=true;return}m.hidden=false}
 document.getElementById("tx-no").addEventListener("click",()=>{document.getElementById("tx-exit").hidden=true});
-document.getElementById("tx-yes").addEventListener("click",()=>{try{AIT.closeView()}catch(e){}});
+document.getElementById("tx-yes").addEventListener("click",async()=>{try{await AIT.Screen.close()}catch(e){try{await AIT.closeView()}catch(_){}}});
 async function tossShare(line){let link="";try{link=await AIT.Share.createLink({path:"intoss://hanjul-bulgyeong"})}catch(e){}
   const msg=line+"\n\n하루 한 줄, 마음에 새기는 불경 · 한줄 불경"+(link?"\n"+link:"");
   try{await AIT.Share.sendMessage({message:msg})}catch(e){try{await navigator.clipboard.writeText(msg);toast("문구를 복사했어요. 붙여 넣어 나눠 보세요.")}catch(_){toast("지금은 나누기를 할 수 없어요.")}}}
