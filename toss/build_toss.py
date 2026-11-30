@@ -66,7 +66,7 @@ rep('function updWishBtn(){updCount();const b=$("wish-go");b.textContent=',
 rep('async function shareLetter(){if(!LCUR)return;', 'async function shareLetter(){if(!LCUR)return;if(TOSS){const x=LCUR.x;return tossShare((x.v?x.v+(x.s?" ― "+x.s:""):(x.n||x.b[0])))}')
 
 # no purchases yet: hide purchase history group, local-only note
-rep('<div class="group">\n        <h2>구매 <span', '<div class="group" hidden>\n        <h2>구매 <span')
+rep('<div class="group">\n        <h2>구매</h2>', '<div class="group" hidden>\n        <h2>구매</h2>')
 rep('<p class="note">기록은 이 기기에 저장되고, 카카오나 Google로 로그인하면 서버에도 안전하게 보관돼요.</p>', '<p class="note">기록은 이 기기에 저장돼요.</p>')
 
 # privacy/terms inside the bundle
