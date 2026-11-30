@@ -20,6 +20,9 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-
 HEAD = '''<script>window.TOSS=true;document.documentElement.classList.add("toss");document.documentElement.setAttribute("data-theme","light")</script>
 <script src="ait.js"></script>
 <style>
+html.toss{padding-top:0!important}
+html.toss .app{padding-top:8px}
+html.toss #brand{display:none}
 html.toss #acct-group,html.toss .lpush-b,html.toss #story-open,html.toss .pay-fine{display:none!important}
 .tx-modal{position:fixed;inset:0;z-index:200;background:rgba(20,16,12,.45);display:flex;align-items:flex-end;justify-content:center}
 .tx-modal[hidden]{display:none}
