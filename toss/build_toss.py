@@ -40,6 +40,10 @@ BODY = '''<div class="tx-modal" id="tx-exit" hidden role="dialog" aria-modal="tr
 '''
 rep('<div class="intro" id="intro"', BODY + '<div class="intro" id="intro"')
 
+# safe area: Toss navbar covers the top; bottom inset comes from the SDK
+s = s.replace('env(safe-area-inset-top,0px)', '0px').replace('env(safe-area-inset-bottom,0px)', 'var(--tsb,0px)')
+rep('<script src="ait.js"></script>', '<script src="ait.js"></script>\n<script>(function(){function f(i){document.documentElement.style.setProperty("--tsb",((i&&i.bottom)||0)+"px")}try{f(AIT.SafeArea.get());AIT.SafeArea.subscribe({onEvent:f})}catch(e){}})()</script>')
+
 # never "real" web: no sync/login/play billing; keep dev tools off
 rep('REAL=location.origin==="https://sutra.dualtimestudio.com";', 'REAL=false;')
 rep('$("brand").addEventListener("click",()=>{if(REAL)return;', '$("brand").addEventListener("click",()=>{if(REAL||TOSS)return;')
