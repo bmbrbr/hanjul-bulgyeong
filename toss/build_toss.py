@@ -80,6 +80,10 @@ rep('<p class="note">기록은 이 기기에 저장되고, 카카오나 Google�
 # Toss: back on splash/intro (the very first screen for new users) exits the mini app
 rep('if(vis("intro")||vis("splash"))return true;', 'if(vis("intro")||vis("splash"))return !TOSS;')
 
+# Toss: no intro overlay / letter-consent screen on entry (review: 진입 즉시 바텀시트 금지). Letters are in-app only, so default them on.
+rep('(function(){const fresh=!(mem.intro||mem.cur||Object.keys(mem.entries).length),asked=!!mem.prefs.letters;',
+    'if(TOSS){if(!mem.prefs.letters){const q={};Object.keys(LSLOT).forEach(x=>q[x]={on:true,t:LSLOT[x].t});mem.prefs.letters=q}mem.intro=true;persist();try{renderLRows();renderEnv()}catch(e){}}\n(function(){const fresh=!(mem.intro||mem.cur||Object.keys(mem.entries).length),asked=!!mem.prefs.letters;')
+
 # privacy/terms inside the bundle
 s = s.replace('https://sutra.dualtimestudio.com/privacy.html', 'privacy.html').replace('https://sutra.dualtimestudio.com/terms.html', 'terms.html')
 s = s.replace(' target="_blank" rel="noopener"', '')
