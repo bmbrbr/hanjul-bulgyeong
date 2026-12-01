@@ -77,6 +77,9 @@ rep('async function shareLetter(){if(!LCUR)return;', 'async function shareLetter
 rep('<div class="group">\n        <h2>구매</h2>', '<div class="group" hidden>\n        <h2>구매</h2>')
 rep('<p class="note">기록은 이 기기에 저장되고, 카카오나 Google로 로그인하면 서버에도 안전하게 보관돼요.</p>', '<p class="note">기록은 이 기기에 저장돼요.</p>')
 
+# Toss: back on splash/intro (the very first screen for new users) exits the mini app
+rep('if(vis("intro")||vis("splash"))return true;', 'if(vis("intro")||vis("splash"))return !TOSS;')
+
 # privacy/terms inside the bundle
 s = s.replace('https://sutra.dualtimestudio.com/privacy.html', 'privacy.html').replace('https://sutra.dualtimestudio.com/terms.html', 'terms.html')
 s = s.replace(' target="_blank" rel="noopener"', '')
