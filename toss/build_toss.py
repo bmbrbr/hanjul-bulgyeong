@@ -89,7 +89,7 @@ HELP = r'''
 /* ---------- 앱인토스 ---------- */
 let toastT=null;
 function toast(t){const e=document.getElementById("tx-toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},3200)}
-function askExit(){const m=document.getElementById("tx-exit");if(!m.hidden){m.hidden=true;return}m.hidden=false}
+async function askExit(){try{await AIT.Screen.close()}catch(e){try{await AIT.closeView()}catch(_){}}}
 document.getElementById("tx-no").addEventListener("click",()=>{document.getElementById("tx-exit").hidden=true});
 document.getElementById("tx-yes").addEventListener("click",async()=>{try{await AIT.Screen.close()}catch(e){try{await AIT.closeView()}catch(_){}}});
 async function tossShare(line){let link="";try{link=await AIT.Share.createLink({path:"intoss://hanjul-bulgyeong"})}catch(e){}
