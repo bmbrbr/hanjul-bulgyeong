@@ -61,6 +61,13 @@
 .i-ask-b .link{font-size:14px;color:var(--ink-2)}
 .i-ask-n{font-size:12px;color:var(--ink-2);opacity:.7}
 .intro.asking{cursor:default}
+
+.lask-in{align-items:center;text-align:center;gap:12px;padding-top:28px}
+.lask-in h2{font-family:var(--f-verse);font-size:20px;line-height:1.5;margin:6px 0 0;word-break:keep-all}
+.lask-in p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.7;word-break:keep-all;max-width:320px}
+.lask-in .btn{min-width:220px;padding:12px 20px;margin-top:6px}
+.lask-in .link{font-size:14px;color:var(--ink-2)}
+.lask-n{font-size:12px;color:var(--ink-2);opacity:.7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500&display=swap">
@@ -568,10 +575,8 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
     <section class="islide"><div class="i-seal">經</div><h2 class="i-t">불경은 부처님의 말씀이에요</h2><p class="i-s">2,500년 전부터 전해 온, 마음을 다루는 오래된 지혜예요. 종교가 없어도 괜찮아요.</p></section>
     <section class="islide" hidden><div class="i-seal">寫</div><h2 class="i-t">쓰며 새기는 사경,<br>읽으며 새기는 독송</h2><p class="i-s">경전을 한 글자씩 옮겨 쓰는 사경도, 소리 내어 읽는 독송도 오래된 수행이에요. 잘하는 것보다 한 글자에 마음을 모으는 게 중요해요.</p></section>
     <section class="islide" hidden><div class="i-seal">一</div><h2 class="i-t">하루 한 줄이면 충분해요</h2><p class="i-s">짧은 한 줄을 쓰거나 읽고, 오늘의 마음을 한 줄 남겨요. 그날 기분에 따라 골라도 돼요.</p></section>
-    <section class="islide i-ask" hidden><div class="i-seal">信</div><h2 class="i-t">하루 세 번, 편지가 와요</h2><p class="i-s">오전 10시, 오후 2시, 저녁 8시 반에 부처님 말씀과 마음을 쉬게 하는 한 줄을 편지로 보내 드려요. 알림으로 받아 볼까요?</p>
-      <div class="i-ask-b"><button class="btn solid" id="ask-yes">편지 받을게요</button><button class="link" id="ask-no">나중에 할게요</button><span class="i-ask-n">설정에서 언제든 시간을 바꾸거나 끌 수 있어요</span></div></section>
   </div>
-  <div class="intro-dots" id="intro-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="intro-dots" id="intro-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <button class="btn solid intro-go" id="intro-go">다음</button>
 </div>
 
@@ -853,6 +858,16 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
   </div>
 </div>
 
+<div class="sheet" id="lask" hidden>
+  <div class="sheet-in lask-in" role="dialog" aria-modal="true" aria-label="편지 받기">
+    <div class="i-seal">信</div>
+    <h2>내일도 이어 가도록,<br>하루 세 번 편지를 받아 볼까요?</h2>
+    <p>오전 10시, 오후 2시, 저녁 8시 반에 부처님 말씀과 마음을 쉬게 하는 한 줄을 편지로 보내 드려요.</p>
+    <button class="btn solid" id="ask-yes">편지 받을게요</button>
+    <button class="link" id="ask-no">나중에 할게요</button>
+    <span class="lask-n">설정에서 언제든 시간을 바꾸거나 끌 수 있어요</span>
+  </div>
+</div>
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-in" role="dialog" aria-modal="true" aria-label="나의 여정">
     <div class="story-top"><h2 class="sh-t">나의 여정</h2><span class="sh-act"><button class="link jedit" id="j-edit">편집</button><button class="iconbtn" id="sheet-close" aria-label="닫기">✕</button></span></div>
@@ -1186,7 +1201,7 @@ function complete(){finished=true;typer.blur();typer.disabled=true;$("read-ui").
   const e=mem.entries[EK()]||{},same=e.i===VI;
   let newLan=false;if(!same){mem.prog[mem.cur]=VI+1;if(mem.prog[mem.cur]>=JOURNEYS[mem.cur].items.length){mem.lan.push({j:mem.cur,to:(mem.ded[mem.cur]||"").trim(),d:TODAY});newLan=true}}
   mem.entries[EK()]={j:mem.cur,i:VI,t:V.hl||V.t,r:same?(e.r||""):"",at:same?(e.at||Date.now()):Date.now(),ts:same&&e.ts?e.ts:packTimes(),md:same&&e.md?e.md:(readMode()?"read":"type")};persist();renderJourney();stopRec(true);
-  showDone(true);sealSound();renderRecord();renderPond(newLan);setTimeout(()=>{if(!$("view-today").hidden&&!todayTargets().some(id=>!mem.entries[TODAY+"#"+id]))maybeAskLogin()},RM?600:6200)}
+  showDone(true);sealSound();renderRecord();renderPond(newLan);setTimeout(()=>{if(!$("view-today").hidden&&!todayTargets().some(id=>!mem.entries[TODAY+"#"+id])){if(!askLetters())maybeAskLogin()}},RM?600:6200)}
 function showDone(animate){paint();$("monk").classList.add("gassho");if(animate)playShine();else{$("monk-done").hidden=false;$("monk-done").classList.remove("show")}const s=$("seal");s.hidden=false;s.classList.toggle("stamp",!!animate);
   const isRead=(mem.entries[EK()]||{}).md==="read";$("hint").textContent=isRead?"오늘의 한 줄을 읽어 새겼어요":"오늘의 한 줄을 써서 새겼어요";$("monk-done").textContent=isRead?"오늘의 독송을 마쳤어요":"오늘의 사경을 마쳤어요";$("seal").textContent=isRead?"讀誦":"寫經";{const ss=document.querySelector(".share-seal");if(ss)ss.textContent=isRead?"誦":"寫"}$("again").textContent=isRead?"다시 읽기":"다시 쓰기";$("read-ui").hidden=true;$("mode-sw").hidden=true;$("done").hidden=false;$("meaning").textContent=(V.hl?"오늘 새길 구절 「"+V.hl+"」 ":"")+V.m;$("question").textContent=V.q;$("meaning").classList.add("clamp");$("more").textContent="풀이 더 보기";requestAnimationFrame(()=>{const m=$("meaning");$("more").hidden=m.scrollHeight<=m.clientHeight+2});
   $("reflect").value=(mem.entries[EK()]||{}).r||"";renderNext(animate);renderTodayProg();
@@ -1958,6 +1973,7 @@ if(pushOK()){navigator.serviceWorker.addEventListener("message",e=>{const d=e.da
     if(vis("pay")){closePay();return true}
     if(vis("login")){closeLogin();return true}
     if(vis("letter")){closeLetter();return true}
+    if(vis("lask")){$("lask").hidden=true;return true}
     if(vis("sheet")){closeSheet();return true}
     if(vis("dev")){$("dev").hidden=true;return true}
     if(vis("intro")||vis("splash"))return true;
@@ -1991,15 +2007,17 @@ renderRecord();
 (function(){const fresh=!(mem.intro||mem.cur||Object.keys(mem.entries).length),asked=!!mem.prefs.letters;
   const I=$("intro"),sl=[...I.querySelectorAll(".islide")],dots=[...I.querySelectorAll(".intro-dots i")],L=sl.length-1;let k=0;
   const close=()=>{mem.intro=true;persist();I.classList.add("out");setTimeout(()=>{I.hidden=true},800)};
-  const show=n=>{k=n;sl.forEach((x,i)=>x.hidden=i!==k);dots.forEach((d,i)=>d.classList.toggle("on",i===k));const a=k===L;$("intro-go").hidden=a;$("intro-skip").hidden=a;I.classList.toggle("asking",a);$("intro-go").textContent="다음"};
-  const next=()=>{if(k<L)show(k+1)};
-  const answer=yes=>{const q={};Object.keys(LSLOT).forEach(x=>q[x]={on:yes,t:LSLOT[x].t});mem.prefs.letters=q;persist();renderLRows();renderEnv();
-    if(yes&&typeof pushOn==="function"&&pushOK())pushOn();else if(typeof renderPush==="function")renderPush();close()};
-  I.addEventListener("click",e=>{const id=e.target.id;if(id==="ask-yes"){answer(true);return}if(id==="ask-no"){answer(false);return}if(I.classList.contains("asking"))return;if(id==="intro-skip"){show(L);return}next()});
-  if(fresh){I.hidden=false;show(0)}else if(!asked){I.hidden=false;$("intro-dots").hidden=true;show(L)}
-  window.dev_askReplay=()=>{delete mem.prefs.letters;I.classList.remove("out");I.hidden=false;$("intro-dots").hidden=true;show(L)};
+  const show=n=>{k=n;sl.forEach((x,i)=>x.hidden=i!==k);dots.forEach((d,i)=>d.classList.toggle("on",i===k));$("intro-go").textContent=k===L?"시작하기":"다음"};
+  I.addEventListener("click",e=>{if(e.target.id==="intro-skip"){close();return}if(k<L)show(k+1);else close()});
+  if(fresh){I.hidden=false;show(0)}
   window.dev_introReplay=()=>{mem.intro=false;I.classList.remove("out");I.hidden=false;show(0)};
 })();
+/* 편지 받기 질문: 첫 사경을 마친 뒤에 한 번 */
+function askLetters(){if(window.TOSS||mem.prefs.letters)return false;$("lask").hidden=false;return true}
+function answerLetters(yes){const q={};Object.keys(LSLOT).forEach(x=>q[x]={on:yes,t:LSLOT[x].t});mem.prefs.letters=q;persist();renderLRows();renderEnv();$("lask").hidden=true;
+  if(yes&&typeof pushOn==="function"&&pushOK())pushOn();else if(typeof renderPush==="function")renderPush()}
+$("ask-yes").addEventListener("click",()=>answerLetters(true));$("ask-no").addEventListener("click",()=>answerLetters(false));
+window.dev_askReplay=()=>{delete mem.prefs.letters;askLetters()};
 (function(){const SP=$("splash"),first=!mem.seen,n=streak(),t0=performance.now();
   $("sp-streak").textContent=first?"처음 오신 걸 환영해요":n>0?"연속 "+n+"일째 새기는 중이에요":"오늘도 한 줄, 천천히";
   if(!first)SP.classList.add("quick");const min=RM?800:first?5200:2700;let gone=false;document.body.classList.add("entering");

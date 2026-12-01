@@ -62,8 +62,7 @@ rep('navigator.serviceWorker.register("sw.js")', '(TOSS?Promise.reject():navigat
 # letters: in-app only
 rep('n.textContent=REAL?"이 기기에서는 휴대폰 알림을 받을 수 없어요. 정한 시간이 지나면 오늘 화면 위에 편지가 놓여 있어요.":',
     'n.textContent=TOSS?"켜 둔 시간이 지나면 오늘 화면 위에 편지가 놓여 있어요.":REAL?"이 기기에서는 휴대폰 알림을 받을 수 없어요. 정한 시간이 지나면 오늘 화면 위에 편지가 놓여 있어요.":')
-rep('부처님 말씀과 마음을 쉬게 하는 한 줄을 편지로 보내 드려요. 알림으로 받아 볼까요?',
-    '부처님 말씀과 마음을 쉬게 하는 한 줄을 편지로 보내 드려요. 오늘 화면에서 받아 볼까요?')
+
 
 # payment: not in phase 1
 rep('async function openPay(kind,done){', 'async function openPay(kind,done){if(TOSS){toast("다음 연꽃 등은 토스에서도 곧 준비할게요. 조금만 기다려 주세요.");return}')
