@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="한줄 불경">
 <meta property="og:description" content="하루 한 줄, 쓰고 읽으며 마음에 새기는 불경">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:image" content="https://sutra.dualtimestudio.com/img/og-share.png">
 <style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}img{max-width:100%}
 .letter-in{padding-top:0}
 .lt-hero{position:relative;margin:0 -16px;padding:14px 20px 0;border-radius:16px 16px 0 0;overflow:hidden;flex:none}
@@ -1894,7 +1894,7 @@ function wrapLines(ctx,t,w){const out=[];t.split("\n").forEach(par=>{let line=""
     if(ctx.measureText(word).width<=w){line=word;return}let cur="";for(const ch of word){if(ctx.measureText(cur+ch).width>w){out.push(cur);cur=ch}else cur+=ch}line=cur});out.push(line)});return out}
 async function letterImage(){const{slot,d,x}=LCUR,W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const C=LCOL[slot],hd=letterHead(x),nm=LSLOT[slot].name+" · "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
-  const allT=hd.v+hd.s+LCAP[slot]+nm+"한줄불경하루한줄마음에새기는불경一行·―0123456789";
+  const allT=hd.v+hd.s+LCAP[slot]+nm+"한줄불경하루한줄마음에새기는불경매일받는부처님말씀토스플레이스토어에서'一行·―0123456789";
   try{await Promise.all([document.fonts.load('700 58px "Gowun Batang"',allT),document.fonts.load('400 32px "Gowun Batang"',allT)])}catch(e){}
   const F='"Gowun Batang","Noto Serif KR",serif',HZ=Math.round(H*0.70);
   let gr=g.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,C.sky[0]);gr.addColorStop(1,C.sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,HZ);
@@ -1910,10 +1910,10 @@ async function letterImage(){const{slot,d,x}=LCUR,W=1080,H=1350,c=document.creat
     g.globalAlpha=.5;g.beginPath();g.ellipse(cx,by+14,lw*1.08,40,0,0,7);g.stroke();g.globalAlpha=1;
     if(slot==="ev"){g.shadowColor="rgba(255,225,190,.35)";g.shadowBlur=40}
     g.drawImage(im,cx-lw/2,by-lh,lw,lh);g.shadowBlur=0}
-  g.fillStyle=C.foot;g.font='400 30px '+F;g.fillText("한줄 불경 · 하루 한 줄, 마음에 새기는 불경",110,H-110);
+  g.fillStyle=C.foot;g.font='700 32px '+F;g.fillText("한줄 불경 · 매일 받는 부처님 말씀",110,H-130);g.globalAlpha=.8;g.font='400 26px '+F;g.fillText("토스 · 플레이스토어에서 '한줄 불경'",110,H-86);g.globalAlpha=1;
   return await new Promise(r=>c.toBlob(r,"image/png"))}
 async function shareLetter(){if(!LCUR)return;const m=$("lt-msg");const x=LCUR.x;
-  const txt=(x.t?x.t+"\n\n":"")+(x.v?x.v+(x.s?" ― "+x.s:"")+"\n\n":"")+(x.v?"":x.b.join("\n")+"\n\n")+"한줄 불경 · https://play.google.com/store/apps/details?id=com.dualtimestudio.sutra";
+  const txt=(x.t?x.t+"\n\n":"")+(x.v?x.v+(x.s?" ― "+x.s:"")+"\n\n":"")+(x.v?"":x.b.join("\n")+"\n\n")+"오늘의 말씀 · 한줄 불경\nhttps://sutra.dualtimestudio.com/go/";
   try{const b=await letterImage(),f=new File([b],"hanjul-letter.png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}
     if(navigator.share){await navigator.share({text:txt});return}
