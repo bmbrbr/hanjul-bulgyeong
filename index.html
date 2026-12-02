@@ -1200,7 +1200,7 @@ function onType(){if(finished)return;
 function complete(){finished=true;typer.blur();typer.disabled=true;$("read-ui").hidden=true;$("mode-sw").hidden=true;
   const e=mem.entries[EK()]||{},same=e.i===VI;
   let newLan=false;if(!same){mem.prog[mem.cur]=VI+1;if(mem.prog[mem.cur]>=JOURNEYS[mem.cur].items.length){mem.lan.push({j:mem.cur,to:(mem.ded[mem.cur]||"").trim(),d:TODAY});newLan=true}}
-  mem.entries[EK()]={j:mem.cur,i:VI,t:V.hl||V.t,r:same?(e.r||""):"",at:same?(e.at||Date.now()):Date.now(),ts:same&&e.ts?e.ts:packTimes(),md:same&&e.md?e.md:(readMode()?"read":"type")};persist();renderJourney();stopRec(true);
+  mem.entries[EK()]={j:mem.cur,i:VI,t:V.hl||V.t,r:same?(e.r||""):"",at:same?(e.at||Date.now()):Date.now(),ts:same&&e.ts?e.ts:packTimes(),md:same&&e.md?e.md:(readMode()?"read":"type")};persist();renderJourney();stopRec(true);track("done");
   showDone(true);sealSound();renderRecord();renderPond(newLan);setTimeout(()=>{if(!$("view-today").hidden&&!todayTargets().some(id=>!mem.entries[TODAY+"#"+id])){if(!askLetters())maybeAskLogin()}},RM?600:6200)}
 function showDone(animate){paint();$("monk").classList.add("gassho");if(animate)playShine();else{$("monk-done").hidden=false;$("monk-done").classList.remove("show")}const s=$("seal");s.hidden=false;s.classList.toggle("stamp",!!animate);
   const isRead=(mem.entries[EK()]||{}).md==="read";$("hint").textContent=isRead?"오늘의 한 줄을 읽어 새겼어요":"오늘의 한 줄을 써서 새겼어요";$("monk-done").textContent=isRead?"오늘의 독송을 마쳤어요":"오늘의 사경을 마쳤어요";$("seal").textContent=isRead?"讀誦":"寫經";{const ss=document.querySelector(".share-seal");if(ss)ss.textContent=isRead?"誦":"寫"}$("again").textContent=isRead?"다시 읽기":"다시 쓰기";$("read-ui").hidden=true;$("mode-sw").hidden=true;$("done").hidden=false;$("meaning").textContent=(V.hl?"오늘 새길 구절 「"+V.hl+"」 ":"")+V.m;$("question").textContent=V.q;$("meaning").classList.add("clamp");$("more").textContent="풀이 더 보기";requestAnimationFrame(()=>{const m=$("meaning");$("more").hidden=m.scrollHeight<=m.clientHeight+2});
@@ -1912,7 +1912,7 @@ async function letterImage(){const{slot,d,x}=LCUR,W=1080,H=1350,c=document.creat
     g.drawImage(im,cx-lw/2,by-lh,lw,lh);g.shadowBlur=0}
   g.fillStyle=C.foot;g.font='700 32px '+F;g.fillText("한줄 불경 · 매일 받는 부처님 말씀",110,H-130);g.globalAlpha=.8;g.font='400 26px '+F;g.fillText("토스 · 플레이스토어에서 '한줄 불경'",110,H-86);g.globalAlpha=1;
   return await new Promise(r=>c.toBlob(r,"image/png"))}
-async function shareLetter(){if(!LCUR)return;const m=$("lt-msg");const x=LCUR.x;
+async function shareLetter(){if(!LCUR)return;track("share");const m=$("lt-msg");const x=LCUR.x;
   const txt=(x.t?x.t+"\n\n":"")+(x.v?x.v+(x.s?" ― "+x.s:"")+"\n\n":"")+(x.v?"":x.b.join("\n")+"\n\n")+"오늘의 말씀 · 한줄 불경\nhttps://sutra.dualtimestudio.com/go/";
   try{const b=await letterImage(),f=new File([b],"hanjul-letter.png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}
@@ -1987,6 +1987,14 @@ if(pushOK()){navigator.serviceWorker.addEventListener("message",e=>{const d=e.da
     return false}
   arm();addEventListener("popstate",()=>{if(back())arm();else history.back()})})();
 
+/* ---------- 익명 사용 통계: 기기 임의 번호 + 하루 단위 횟수만 (개인 정보 없음) ---------- */
+function track(e){try{const LS=localStorage,day=keyOf(new Date());let d=LS.getItem("hj.did");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);LS.setItem("hj.did",d)}
+  let f=LS.getItem("hj.f");if(!f){f=day;LS.setItem("hj.f",f)}
+  let s=LS.getItem("hj.src");if(!s){s=(document.referrer||"").startsWith("android-app://")||(/Android/i.test(navigator.userAgent)&&matchMedia("(display-mode: standalone)").matches)?"play":"web";LS.setItem("hj.src",s)}
+  if(window.TOSS)s="toss";
+  if(e==="open"){if(LS.getItem("hj.lo")===day)return;LS.setItem("hj.lo",day)}
+  const u="https://api.dualtimestudio.com/ev",b=JSON.stringify({d,f,s,e});if(!(navigator.sendBeacon&&navigator.sendBeacon(u,b)))fetch(u,{method:"POST",body:b,keepalive:true,mode:"no-cors"}).catch(()=>{})}catch(_){}}
+track("open");document.addEventListener("visibilitychange",()=>{if(!document.hidden)track("open")});
 /* ---------- 시작 ---------- */
 load();
 if(location.hash==="#reset"){mem.entries={};mem.cur=null;mem.prog={};mem.ded={};mem.active=[];persist()}

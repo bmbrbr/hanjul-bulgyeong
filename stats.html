@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>한줄 불경 · 사용 현황</title>
+<style>
+:root{--surface:#fff;--bg:#f6f5f2;--ink:#1f1f1f;--ink2:#6b6b6b;--grid:#ececec;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--ink2);font-size:13px;margin:0 0 18px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.row button{border:1px solid #ddd;background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--surface);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:30px;font-weight:600;line-height:1.2}.tile span{color:var(--ink2);font-size:13px}
+.card{background:var(--surface);border-radius:12px;padding:16px;margin-bottom:16px;position:relative}
+.card h2{font-size:15px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--ink2);font-size:13px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#1f1f1f;color:#fff;font-size:12px;padding:7px 9px;border-radius:8px;white-space:nowrap;z-index:5}
+.tip[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}th{color:var(--ink2);font-weight:500}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.err{background:#fff3f0;color:#9b2c1a;padding:12px 14px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>한줄 불경 · 사용 현황</h1>
+  <p class="sub" id="sub">불러오는 중…</p>
+  <div class="row" role="group" aria-label="기간"><button data-d="7">7일</button><button data-d="14">14일</button><button data-d="30" aria-pressed="true">30일</button></div>
+  <div id="err" class="err" hidden></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2>하루 사용자 (경로별)</h2><p>그날 앱을 한 번이라도 연 기기 수</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>플레이스토어</span><span><i style="background:var(--s2)"></i>토스</span><span><i style="background:var(--s3)"></i>웹</span></div>
+    <div id="c1"></div></div>
+  <div class="card"><h2>사경·독송을 마친 사람</h2><p>그날 한 번 이상 완료한 기기 수</p><div id="c2"></div></div>
+  <div class="card"><h2>다시 돌아오는지 (첫날 기준)</h2><p>처음 연 날로 묶어, 1·3·7일 뒤에 다시 연 비율</p><div id="coh"></div></div>
+  <div class="card"><details><summary>날짜별 표로 보기</summary><div id="tbl" style="margin-top:10px"></div></details></div>
+  <div class="tip" id="tip" hidden></div>
+</div>
+<script>
+const KEY=location.hash.slice(1),API="https://api.dualtimestudio.com/stats";
+const SRC=[["play","플레이스토어","var(--s1)"],["toss","토스","var(--s2)"],["web","웹","var(--s3)"]];
+const md=d=>{const p=d.split("-");return +p[1]+"/"+ +p[2]};
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+const tip=document.getElementById("tip");
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const r=tip.offsetParent.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top-10;if(x+tip.offsetWidth>r.width)x-=tip.offsetWidth+24;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.hidden=true}
+function bars(el,days,stack){const W=900,H=220,L=34,B=24,T=8,n=days.length,bw=(W-L)/n,gap=Math.max(2,bw*.28);
+  const tot=days.map(d=>stack.reduce((a,[k])=>a+(k(d)||0),0)),mx=Math.max(1,...tot),nice=mx<=5?5:Math.ceil(mx/5)*5,y=v=>T+(H-T-B)*(1-v/nice);
+  let g="";for(let i=0;i<=4;i++){const v=nice*i/4,yy=y(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#ececec"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6b6b6b">${Math.round(v)}</text>`}
+  let m="";days.forEach((d,i)=>{const x=L+i*bw+gap/2,w=bw-gap;let acc=0;const segs=stack.filter(([k])=>k(d)>0);
+    segs.forEach(([k,,c],j)=>{const v=k(d),y0=y(acc),y1=y(acc+v);acc+=v;const top=j===segs.length-1,h=Math.max(0,y0-y1-(j?2:0)),r=top?Math.min(4,w/2,h):0;
+      m+=`<path d="M${x},${y0-(j?2:0)}V${y1+r}${r?`Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}`:`H${x+w}`}V${y0-(j?2:0)}Z" fill="${c}"/>`});
+    m+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" data-i="${i}"/>`;
+    if(n<=14||i%Math.ceil(n/10)===0||i===n-1)m+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#6b6b6b">${md(d.day)}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#cfcfcf"/>${m}</svg>`;
+  el.querySelectorAll("rect[data-i]").forEach(r=>{const d=days[+r.dataset.i];r.addEventListener("mousemove",e=>showTip(e,`<b>${md(d.day)}</b><br>`+stack.map(([k,l])=>`${l} ${k(d)||0}`).join("<br>")));r.addEventListener("mouseleave",hideTip)})}
+async function load(n){document.querySelectorAll(".row button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d==n));
+  const err=document.getElementById("err");err.hidden=true;
+  if(!KEY){err.textContent="주소 끝에 #열쇠가 필요해요.";err.hidden=false;return}
+  let j;try{const r=await fetch(API+"?days="+n+"&k="+encodeURIComponent(KEY));j=await r.json();if(j.error)throw new Error(j.error)}catch(e){err.textContent="불러오지 못했어요 ("+e.message+")";err.hidden=false;return}
+  const D=j.days,last=D[D.length-1],wk=D.slice(-7),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  document.getElementById("sub").textContent="기준 "+j.today+" (한국 시간) · 하루 단위 익명 집계";
+  const tiles=[["오늘 사용자",last.active],["오늘 마친 사람",last.doneUsers],["최근 7일 새 사용자",sum(wk,x=>x.newUsers)],["최근 7일 편지 나눔",sum(wk,x=>x.shares)]];
+  document.getElementById("tiles").innerHTML=tiles.map(([l,v])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+  bars(document.getElementById("c1"),D,SRC.map(([k,l,c])=>[d=>d.bySrc[k],l,c]));
+  bars(document.getElementById("c2"),D,[[d=>d.doneUsers,"마친 사람","var(--s1)"]]);
+  const C=j.cohorts.slice().reverse();
+  document.getElementById("coh").innerHTML=C.length?`<table><tr><th>처음 연 날</th><th>새 사용자</th><th>1일 뒤</th><th>3일 뒤</th><th>7일 뒤</th></tr>`+C.map(c=>`<tr><td>${md(c.day)}</td><td>${c.size}</td><td>${c.d1==null?"–":pct(c.d1,c.size)}</td><td>${c.d3==null?"–":pct(c.d3,c.size)}</td><td>${c.d7==null?"–":pct(c.d7,c.size)}</td></tr>`).join("")+`</table>`:`<p>아직 새 사용자 기록이 없어요.</p>`;
+  document.getElementById("tbl").innerHTML=`<table><tr><th>날짜</th><th>사용자</th><th>플레이</th><th>토스</th><th>웹</th><th>새 사용자</th><th>마친 사람</th><th>완료 수</th><th>나눔</th></tr>`+D.slice().reverse().map(d=>`<tr><td>${d.day}</td><td>${d.active}</td><td>${d.bySrc.play||0}</td><td>${d.bySrc.toss||0}</td><td>${d.bySrc.web||0}</td><td>${d.newUsers}</td><td>${d.doneUsers}</td><td>${d.done}</td><td>${d.shares}</td></tr>`).join("")+`</table>`}
+document.querySelectorAll(".row button").forEach(b=>b.addEventListener("click",()=>load(+b.dataset.d)));
+load(30);
+</script>
+</body>
+</html>

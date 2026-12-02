@@ -163,6 +163,53 @@ async function runPush(env) {
   return n;
 }
 
+
+// ---------- 익명 사용 통계 ----------
+// 기기마다 임의 번호(d)로 하루 단위 카운트만 보관. 이름·계정 등 개인 정보 없음. 120일 뒤 자동 삭제.
+const kstDay = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+const addDays = (d, n) => kstDay(Date.parse(d + "T00:00:00+09:00") + n * 86400e3);
+const EVK = { open: "o", done: "d", share: "h" };
+const ok204 = () => new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
+async function evApi(req, env) {
+  let b; try { b = JSON.parse(await req.text()); } catch (e) { return ok204(); }
+  const did = String(b.d || "").replace(/[^a-z0-9]/gi, "").slice(0, 32), k = EVK[b.e];
+  if (did.length < 6 || !k) return ok204();
+  const day = kstDay(), src = ["play", "toss", "web"].includes(b.s) ? b.s : "web";
+  const f = /^\d{4}-\d\d-\d\d$/.test(b.f || "") && b.f <= day ? b.f : day;
+  const key = "e:" + day + ":" + did;
+  const cur = (await env.KV.get(key, "json")) || { s: src, f, o: 0, d: 0, h: 0 };
+  cur[k]++; cur.s = src;
+  await env.KV.put(key, JSON.stringify(cur), { expirationTtl: 86400 * 120 });
+  return ok204();
+}
+async function dayRows(env, day) {
+  const out = {}; let cursor;
+  do {
+    const r = await env.KV.list({ prefix: "e:" + day + ":", cursor });
+    await Promise.all(r.keys.map(async (k) => { const v = await env.KV.get(k.name, "json"); if (v) out[k.name.slice(13)] = v; }));
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return out;
+}
+async function statsApi(req, env, url) {
+  if (!env.STATS_KEY || url.searchParams.get("k") !== env.STATS_KEY) return json(req, { error: "forbidden" }, 403);
+  const n = Math.min(60, Math.max(7, +url.searchParams.get("days") || 30)), today = kstDay();
+  const days = []; for (let i = n - 1; i >= 0; i--) days.push(addDays(today, -i));
+  const rows = {}; await Promise.all(days.map(async (d) => { rows[d] = await dayRows(env, d); }));
+  const per = days.map((d) => {
+    const R = rows[d], ids = Object.keys(R), by = { play: 0, toss: 0, web: 0 };
+    let nw = 0, dn = 0, dd = 0, sh = 0;
+    ids.forEach((id) => { const v = R[id]; by[v.s] = (by[v.s] || 0) + 1; if (v.f === d) nw++; dn += v.d; if (v.d) dd++; sh += v.h; });
+    return { day: d, active: ids.length, bySrc: by, newUsers: nw, done: dn, doneUsers: dd, shares: sh };
+  });
+  const coh = days.map((d) => {
+    const R = rows[d], born = Object.keys(R).filter((id) => R[id].f === d);
+    const ret = (k) => { const t = addDays(d, k); if (!rows[t] || t > today) return null; return born.filter((id) => rows[t][id]).length; };
+    return { day: d, size: born.length, d1: ret(1), d3: ret(3), d7: ret(7) };
+  }).filter((c) => c.size);
+  return json(req, { today, days: per, cohorts: coh });
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(runPush(env)); },
   async fetch(req, env) {
@@ -172,6 +219,8 @@ export default {
 
     if (path === "/" || path === "/health") return json(req, { ok: true, service: "hanjul-api" });
     if (path === "/push/key") return json(req, { key: VAPID_PUBLIC });
+    if (path === "/ev" && req.method === "POST") return evApi(req, env);
+    if (path === "/stats" && req.method === "GET") return statsApi(req, env, url);
     if ((path === "/push/sub" || path === "/push/unsub" || path === "/push/test") && req.method === "POST") return pushApi(req, env, path);
 
     // 1) 카카오 로그인 시작
