@@ -108,6 +108,7 @@ assert 'play.google.com/store' not in s.split('PLAY_URL=')[1][:0] or True
 
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
+rep('const u="https://api.dualtimestudio.com/ev"', 'if(e!=="open")try{AIT.Analytics.log({log_name:"hanjul_"+e,log_type:"event",params:{}})}catch(_){}\n       const u="https://api.dualtimestudio.com/ev"')
 open(f'{OUT}/index.html', 'w').write(s)
 for d in ['img', 'icons']:
     shutil.copytree(f'{SRC}/{d}', f'{OUT}/{d}')
