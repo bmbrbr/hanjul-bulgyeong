@@ -518,8 +518,31 @@ nav .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(
 .jcard{background:var(--paper-2);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .jcard b{font-family:var(--f-verse);font-size:17px}
 .jcard span{font-size:13px;color:var(--ink-2)}
-.finish{border:1.5px solid var(--seal);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.finish .question{color:var(--seal)}
+.finish{border:1.5px solid var(--seal);border-radius:14px;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:linear-gradient(180deg,rgba(255,214,170,.28),transparent 55%);overflow:hidden}
+.fin-art{position:relative;width:46%;max-width:190px;aspect-ratio:1;margin:-4px 0 -8px}
+.fin-art img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,190,110,.55))}
+.fin-halo{position:absolute;top:50%;left:50%;width:140%;height:140%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,206,140,.75),rgba(255,206,140,0) 65%)}
+.fin-art .pt{position:absolute;top:30%;left:50%;width:11px;height:17px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#f2a7b4;opacity:0}
+.fin-k{margin:0;font-family:var(--f-verse);font-size:13px;letter-spacing:6px;color:var(--seal)}
+.fin-title{margin:0;font-family:var(--f-verse);font-size:22px;line-height:1.45;color:var(--seal)}
+.fin-text{margin:0;font-size:15px;line-height:1.75;color:var(--ink)}
+.fin-ask{margin:2px 0 0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.fin-acts{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.fin-acts .btn{width:100%;padding:12px 16px}
+.fin-msg{margin:0;font-size:13px;color:var(--seal)}
+.finish.play .fin-art img{animation:rise 1.6s cubic-bezier(.2,.8,.2,1) both,flash 2.2s .9s ease-out both}
+.finish.play .fin-halo{animation:halo 3.2s .5s ease-out both}
+.finish.play .fin-art .pt{animation:petal 2.6s ease-out both}
+.finish.play .fin-art .pt:nth-of-type(2){--x:-150%;--y:-170%;--r:-120deg;animation-delay:.9s}
+.finish.play .fin-art .pt:nth-of-type(3){--x:170%;--y:-150%;--r:140deg;animation-delay:1s}
+.finish.play .fin-art .pt:nth-of-type(4){--x:-260%;--y:-40%;--r:-200deg;animation-delay:1.15s}
+.finish.play .fin-art .pt:nth-of-type(5){--x:250%;--y:-60%;--r:220deg;animation-delay:1.05s}
+.finish.play .fin-art .pt:nth-of-type(6){--x:-60%;--y:-230%;--r:90deg;animation-delay:1.25s}
+.finish.play .fin-art .pt:nth-of-type(7){--x:90%;--y:-240%;--r:-90deg;animation-delay:1.2s}
+.finish.play .fin-k,.finish.play .fin-title{animation:donein 1.2s 1.2s both}
+.finish.play .fin-text,.finish.play .fin-ask,.finish.play .fin-acts{animation:donein 1.2s 1.8s both}
+@keyframes petal{0%{opacity:0;transform:translate(-50%,0) rotate(0)}15%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--x,0%)),var(--y,-150%)) rotate(var(--r,90deg))}}
+@media (prefers-reduced-motion:reduce){.finish.play *{animation:none!important}}
 .intro{position:fixed;inset:0;z-index:48;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px max(24px,env(safe-area-inset-left,0px)) calc(32px + env(safe-area-inset-bottom,0px));cursor:pointer}
 .intro[hidden]{display:none}
 .intro.out{opacity:0;transition:opacity .8s ease;pointer-events:none}
@@ -652,6 +675,20 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
       </div>
 
       <div class="done" id="done" hidden>
+        <div class="finish" id="finish" hidden>
+          <div class="fin-art" aria-hidden="true"><i class="fin-halo"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i><img src="img/lotus.webp" alt=""></div>
+          <p class="fin-k">回向</p>
+          <p class="fin-title" id="finish-title"></p>
+          <p class="fin-text" id="finish-text"></p>
+          <p class="fin-ask" id="finish-ask"></p>
+          <div class="fin-acts">
+            <button class="btn solid" id="finish-cont" hidden></button>
+            <button class="btn" id="finish-pond">연꽃 등 보러 가기</button>
+            <button class="btn" id="finish-again">이 여정 한 번 더 하기</button>
+            <button class="btn" id="finish-next">새 여정 고르기</button>
+          </div>
+          <p class="fin-msg" id="finish-msg" hidden></p>
+        </div>
         <button class="share" id="story-open"><span class="share-seal" aria-hidden="true">寫</span><span class="share-tx"><b>오늘의 한 줄, 스토리로 공유하기</b><span>먹이 번지는 짧은 영상으로 만들어 드려요</span></span><span class="share-go" aria-hidden="true">›</span></button>
         <div>
           <p class="meaning clamp" id="meaning"></p>
@@ -660,11 +697,6 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
         <div>
           <label class="question" for="reflect" id="question"></label>
           <textarea id="reflect" placeholder="한 줄이어도 괜찮아요"></textarea>
-        </div>
-        <div class="finish" id="finish" hidden>
-          <p class="question" id="finish-title"></p>
-          <p class="meaning" id="finish-text"></p>
-          <div class="row"><button class="btn solid" id="finish-next">다음 여정 고르기</button><button class="btn" id="finish-pond">연꽃 등 보러 가기</button></div>
         </div>
         <div class="row">
           <button class="btn solid" id="save">남기기</button>
@@ -1206,9 +1238,18 @@ function showDone(animate){paint();$("monk").classList.add("gassho");if(animate)
   const isRead=(mem.entries[EK()]||{}).md==="read";$("hint").textContent=isRead?"오늘의 한 줄을 읽어 새겼어요":"오늘의 한 줄을 써서 새겼어요";$("monk-done").textContent=isRead?"오늘의 독송을 마쳤어요":"오늘의 사경을 마쳤어요";$("seal").textContent=isRead?"讀誦":"寫經";{const ss=document.querySelector(".share-seal");if(ss)ss.textContent=isRead?"誦":"寫"}$("again").textContent=isRead?"다시 읽기":"다시 쓰기";$("read-ui").hidden=true;$("mode-sw").hidden=true;$("done").hidden=false;$("meaning").textContent=(V.hl?"오늘 새길 구절 「"+V.hl+"」 ":"")+V.m;$("question").textContent=V.q;$("meaning").classList.add("clamp");$("more").textContent="풀이 더 보기";requestAnimationFrame(()=>{const m=$("meaning");$("more").hidden=m.scrollHeight<=m.clientHeight+2});
   $("reflect").value=(mem.entries[EK()]||{}).r||"";renderNext(animate);renderTodayProg();
   const j=JOURNEYS[mem.cur],over=j&&(mem.prog[mem.cur]||0)>=j.items.length&&VI===j.items.length-1;
-  $("finish").hidden=!over;
-  if(over){const d=(mem.ded[mem.cur]||"").trim();$("finish-title").textContent=j.name+" 여정을 모두 마쳤어요";
-    $("finish-text").textContent="쓰고 읽은 이 여정의 공덕을 "+(d?d+(mem.cur==="parents"?"께":"에게"):"나와 세상의 모든 이에게")+" 회향합니다. "+j.days+"번의 정성이 쌓여, 발원 연못에 회향 연꽃 등 하나가 떠올랐어요."}}
+  $("finish").hidden=!over;$("reflect").placeholder=over?"이 여정을 마친 마음을 한 줄 남겨 보세요":"한 줄이어도 괜찮아요";
+  if(over)renderFinish(j,animate)}
+function otherJourney(){const ok=id=>id!==mem.cur&&JOURNEYS[id]&&(mem.prog[id]||0)<JOURNEYS[id].items.length;
+  return mem.active.find(id=>ok(id)&&!mem.entries[TODAY+"#"+id])||mem.active.find(ok)||null}
+function renderFinish(j,animate){const d=(mem.ded[mem.cur]||"").trim(),f=$("finish");
+  $("finish-title").textContent=j.name+" 여정을 모두 마쳤어요";
+  $("finish-text").textContent="쓰고 읽은 이 여정의 공덕을 "+(d?d+(mem.cur==="parents"?"께":"에게"):"나와 세상의 모든 이에게")+" 회향합니다. "+j.days+"번의 정성이 쌓여, 발원 연못에 회향 연꽃 등 하나가 떠올랐어요.";
+  $("finish-ask").textContent="이 여정을 마친 마음을 아래에 한 줄 남겨 보세요. 연못에 가서 마음에 품은 바람을 연꽃 등에 담아 발원해도 좋아요.";
+  const o=otherJourney(),c=$("finish-cont");c.hidden=!o;if(o){c.dataset.id=o;c.textContent="이어서 쓰기 · "+JOURNEYS[o].name.split(" · ")[0]+" →"}
+  $("finish-next").classList.toggle("solid",!o);$("finish-again").hidden=false;$("finish-msg").hidden=true;
+  f.classList.remove("play");if(animate&&!RM){void f.offsetWidth;f.classList.add("play");
+    setTimeout(()=>{try{const c=ac();if(c){bell(c,396,0.06,5);setTimeout(()=>bell(c,528,0.06,5),450);setTimeout(()=>bell(c,660,0.05,6),900)}}catch(_){}},5200)}}
 function reset(){typeTimes=[];finished=false;$("monk-done").hidden=true;clearTimeout(shineT1);clearTimeout(shineT2);document.querySelector(".art").classList.remove("shine");$("monk").classList.remove("gassho");typer.disabled=false;typer.value="";lastLen=0;$("seal").hidden=true;$("done").hidden=true;$("saved").hidden=true;
   $("hint").textContent=(window.matchMedia&&matchMedia("(pointer:fine)").matches)?"종이를 클릭한 뒤 키보드로 따라 써 보세요":"종이를 눌러 한 글자씩 따라 써 보세요";$("mode-sw").hidden=false;applyMode();if(readMode())paint();else{paint();typer.focus()}}
 
@@ -1763,6 +1804,9 @@ $("basket-go").addEventListener("click",()=>{if(basket.length)startWith(basket[0
 $("pd-back").addEventListener("click",()=>{goToday()});
 $("change-j").addEventListener("click",openSheet);
 $("finish-next").addEventListener("click",showStart);
+$("finish-cont").addEventListener("click",()=>{const id=$("finish-cont").dataset.id;if(id){switchTo(id);window.scrollTo({top:0,behavior:"smooth"})}});
+$("finish-again").addEventListener("click",()=>{const id=mem.cur,j=JOURNEYS[id];if(!j)return;mem.prog[id]=0;if(!mem.active.includes(id))mem.active.push(id);persist();renderJourney();renderRecord();renderTodayProg();
+  $("finish-again").hidden=true;const m=$("finish-msg");m.textContent="내일부터 "+j.name.split(" · ")[0]+" 첫 구절로 다시 시작해요.";m.hidden=false});
 
 let devTaps=0,devT=null;
 $("brand").addEventListener("click",()=>{if(REAL)return;devTaps++;clearTimeout(devT);devT=setTimeout(()=>{devTaps=0},2500);if(devTaps>=5){devTaps=0;$("dev").hidden=false}});
@@ -2009,6 +2053,7 @@ function applyFs(){document.documentElement.style.setProperty("--z",FSZ[mem.pref
 chips("fs-chips",FS,"fs");applyFs();
 chips("breath-chips",BRL,"breath");applyBreath();requestAnimationFrame(brFrame);
 chips("bg-chips",BG,"bg");chips("key-chips",KS,"key");
+{const j=JOURNEYS[mem.cur];if(j&&(mem.prog[mem.cur]||0)>=j.items.length&&!mem.entries[EK()]){const o=otherJourney();if(o){mem.cur=o;persist()}}}
 renderJourney();updWishBtn();renderAds();renderBuys();if(mem.cur&&JOURNEYS[mem.cur])setupToday();else showStart();
 setTimeout(reconcilePlay,1500);
 renderRecord();
