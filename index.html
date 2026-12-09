@@ -67,6 +67,8 @@
 .lask-in p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.7;word-break:keep-all;max-width:320px}
 .lask-in .btn{min-width:220px;padding:12px 20px;margin-top:6px}
 .lask-in .link{font-size:14px;color:var(--ink-2)}
+.lask-in .field{width:100%;max-width:320px;box-sizing:border-box;text-align:center}
+.fin-back{width:100%;padding:13px 16px;margin:14px 0 10px}
 .lask-n{font-size:12px;color:var(--ink-2);opacity:.7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -741,6 +743,7 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
         <div class="pond-cap" id="pond-cap" hidden></div><div class="pond-more" id="pond-more" hidden></div>
         <p class="pond-empty" id="pond-empty">가운데 ＋를 눌러 첫 바람을 띄워 보세요</p>
       </div>
+      <button class="btn solid fin-back" id="fin-back" hidden>여정 마무리 화면으로 →</button>
       
       <div class="group wish-form">
         <h2>발원하기</h2>
@@ -890,6 +893,17 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
   </div>
 </div>
 
+<div class="sheet" id="hask" hidden>
+  <div class="sheet-in lask-in" role="dialog" aria-modal="true" aria-label="회향 발원">
+    <div class="i-seal">願</div>
+    <h2>여정을 회향했어요.<br>연꽃 등에 발원을 담아 볼까요?</h2>
+    <p id="hask-s"></p>
+    <label for="hask-in" class="sr">바람</label>
+    <input class="field" id="hask-in" type="text" maxlength="30" placeholder="가족 모두 건강하기를" autocomplete="off">
+    <button class="btn solid" id="hask-go">발원 담아 띄우기</button>
+    <button class="link" id="hask-skip">발원 없이 띄우기</button>
+  </div>
+</div>
 <div class="sheet" id="lask" hidden>
   <div class="sheet-in lask-in" role="dialog" aria-modal="true" aria-label="편지 받기">
     <div class="i-seal">信</div>
@@ -1231,9 +1245,9 @@ function onType(){if(finished)return;
   paint();recordTimes();const A=align(typer.value);if(A.end>=V.t.length&&!A.st.some(k=>k==="g"||k==="w"))complete()}
 function complete(){finished=true;typer.blur();typer.disabled=true;$("read-ui").hidden=true;$("mode-sw").hidden=true;
   const e=mem.entries[EK()]||{},same=e.i===VI;
-  let newLan=false;if(!same){mem.prog[mem.cur]=VI+1;if(mem.prog[mem.cur]>=JOURNEYS[mem.cur].items.length){mem.lan.push({j:mem.cur,to:(mem.ded[mem.cur]||"").trim(),d:TODAY});newLan=true}}
+  let newLan=false;if(!same){mem.prog[mem.cur]=VI+1;if(mem.prog[mem.cur]>=JOURNEYS[mem.cur].items.length){mem.lan.push({j:mem.cur,to:(mem.ded[mem.cur]||"").trim(),d:TODAY,at:Date.now()});newLan=true}}
   mem.entries[EK()]={j:mem.cur,i:VI,t:V.hl||V.t,r:same?(e.r||""):"",at:same?(e.at||Date.now()):Date.now(),ts:same&&e.ts?e.ts:packTimes(),md:same&&e.md?e.md:(readMode()?"read":"type")};persist();renderJourney();stopRec(true);track("done");
-  showDone(true);sealSound();renderRecord();renderPond(newLan);setTimeout(()=>{if(!$("view-today").hidden&&!todayTargets().some(id=>!mem.entries[TODAY+"#"+id])){if(!askLetters())maybeAskLogin()}},RM?600:6200)}
+  showDone(true);sealSound();renderRecord();renderPond(false);if(newLan){setTimeout(askHyang,RM?500:4800);return}setTimeout(()=>{if(!$("view-today").hidden&&!todayTargets().some(id=>!mem.entries[TODAY+"#"+id])){if(!askLetters())maybeAskLogin()}},RM?600:6200)}
 function showDone(animate){paint();$("monk").classList.add("gassho");if(animate)playShine();else{$("monk-done").hidden=false;$("monk-done").classList.remove("show")}const s=$("seal");s.hidden=false;s.classList.toggle("stamp",!!animate);
   const isRead=(mem.entries[EK()]||{}).md==="read";$("hint").textContent=isRead?"오늘의 한 줄을 읽어 새겼어요":"오늘의 한 줄을 써서 새겼어요";$("monk-done").textContent=isRead?"오늘의 독송을 마쳤어요":"오늘의 사경을 마쳤어요";$("seal").textContent=isRead?"讀誦":"寫經";{const ss=document.querySelector(".share-seal");if(ss)ss.textContent=isRead?"誦":"寫"}$("again").textContent=isRead?"다시 읽기":"다시 쓰기";$("read-ui").hidden=true;$("mode-sw").hidden=true;$("done").hidden=false;$("meaning").textContent=(V.hl?"오늘 새길 구절 「"+V.hl+"」 ":"")+V.m;$("question").textContent=V.q;$("meaning").classList.add("clamp");$("more").textContent="풀이 더 보기";requestAnimationFrame(()=>{const m=$("meaning");$("more").hidden=m.scrollHeight<=m.clientHeight+2});
   $("reflect").value=(mem.entries[EK()]||{}).r||"";renderNext(animate);renderTodayProg();
@@ -1245,11 +1259,10 @@ function otherJourney(){const ok=id=>id!==mem.cur&&JOURNEYS[id]&&(mem.prog[id]||
 function renderFinish(j,animate){const d=(mem.ded[mem.cur]||"").trim(),f=$("finish");
   $("finish-title").textContent=j.name+" 여정을 모두 마쳤어요";
   $("finish-text").textContent="쓰고 읽은 이 여정의 공덕을 "+(d?d+(mem.cur==="parents"?"께":"에게"):"나와 세상의 모든 이에게")+" 회향합니다. "+j.days+"번의 정성이 쌓여, 발원 연못에 회향 연꽃 등 하나가 떠올랐어요.";
-  $("finish-ask").textContent="이 여정을 마친 마음을 아래에 한 줄 남겨 보세요. 연못에 가서 마음에 품은 바람을 연꽃 등에 담아 발원해도 좋아요.";
+  {const L=[...mem.lan].reverse().find(x=>x.j===mem.cur);$("finish-ask").textContent=L&&L.w?"회향 연꽃 등에 ‘"+L.w+"’ 바람을 담았어요. 이 여정을 마친 마음도 아래에 한 줄 남겨 보세요.":"이 여정을 마친 마음을 아래에 한 줄 남겨 보세요. 연못에 가서 마음에 품은 바람을 연꽃 등에 담아 발원해도 좋아요."}
   const o=otherJourney(),c=$("finish-cont");c.hidden=!o;if(o){c.dataset.id=o;c.textContent="이어서 쓰기 · "+JOURNEYS[o].name.split(" · ")[0]+" →"}
   $("finish-next").classList.toggle("solid",!o);$("finish-again").hidden=false;$("finish-msg").hidden=true;
-  f.classList.remove("play");if(animate&&!RM){void f.offsetWidth;f.classList.add("play");
-    setTimeout(()=>{try{const c=ac();if(c){bell(c,396,0.06,5);setTimeout(()=>bell(c,528,0.06,5),450);setTimeout(()=>bell(c,660,0.05,6),900)}}catch(_){}},5200)}}
+  f.classList.remove("play");if(animate&&!RM){void f.offsetWidth;f.classList.add("play")}}
 function reset(){typeTimes=[];finished=false;$("monk-done").hidden=true;clearTimeout(shineT1);clearTimeout(shineT2);document.querySelector(".art").classList.remove("shine");$("monk").classList.remove("gassho");typer.disabled=false;typer.value="";lastLen=0;$("seal").hidden=true;$("done").hidden=true;$("saved").hidden=true;
   $("hint").textContent=(window.matchMedia&&matchMedia("(pointer:fine)").matches)?"종이를 클릭한 뒤 키보드로 따라 써 보세요":"종이를 눌러 한 글자씩 따라 써 보세요";$("mode-sw").hidden=false;applyMode();if(readMode())paint();else{paint();typer.focus()}}
 
@@ -1641,11 +1654,11 @@ const EDIT_MS=864e5;
 const canEdit=x=>!!x.w&&(x.at?Date.now()-x.at<EDIT_MS:x.d===TODAY);
 const PSLOT=[[50,93,27],[23,85,21],[77,87,22],[38,75,17],[63,73,17],[14,69,13],[86,71,14],[50,65,12],[30,62,11],[70,62,11],[90,60,10],[10,60,10]];
 function lanLabel(x){const md=x.d?(+x.d.slice(5,7))+"월 "+(+x.d.slice(8,10))+"일":"";
-  return x.w?{t:"발원 · "+x.w,d:md}:{t:(JOURNEYS[x.j]?JOURNEYS[x.j].name:"여정")+" 회향"+(x.to?" · "+x.to:""),d:md}}
+  return x.w&&x.j?{t:(JOURNEYS[x.j]?JOURNEYS[x.j].name:"여정")+" 회향 · "+x.w,d:md}:x.w?{t:"발원 · "+x.w,d:md}:{t:(JOURNEYS[x.j]?JOURNEYS[x.j].name:"여정")+" 회향"+(x.to?" · "+x.to:""),d:md}}
 const PY=y=>34+(y-51)*66/49;
 function inkCap(x){const c=$("pond-cap"),t=x.w||((JOURNEYS[x.j]?JOURNEYS[x.j].name:"여정")+" 회향"),ch=t.split(/\s+/).filter(Boolean),sd=Math.min(1.3+ch.length*.18,3);
   const md=x.d?(+x.d.slice(5,7))+"월 "+(+x.d.slice(8,10))+"일":"";
-  const sz=t.length>20?" s":t.length>12?" m":"";c.innerHTML='<div class="ink'+sz+'" aria-label="'+esc(t)+'">'+ch.map((q,i)=>'<span style="animation-delay:'+(i*.18).toFixed(2)+'s">'+esc(q)+"</span>").join(" ")+'</div><div class="sub" style="--sd:'+sd.toFixed(1)+'s"><span>'+(x.w?"발원":"회향")+(md?" · "+md:"")+"</span>"+(canEdit(x)?'<button class="link" id="cap-edit">고치기</button>':"")+"</div>";c.hidden=false}
+  const sz=t.length>20?" s":t.length>12?" m":"";c.innerHTML='<div class="ink'+sz+'" aria-label="'+esc(t)+'">'+ch.map((q,i)=>'<span style="animation-delay:'+(i*.18).toFixed(2)+'s">'+esc(q)+"</span>").join(" ")+'</div><div class="sub" style="--sd:'+sd.toFixed(1)+'s"><span>'+(x.j?(JOURNEYS[x.j]?JOURNEYS[x.j].name+" ":"")+"회향":"발원")+(md?" · "+md:"")+"</span>"+(canEdit(x)?'<button class="link" id="cap-edit">고치기</button>':"")+"</div>";c.hidden=false}
 function showPondTop(){const p=$("pond"),r=p.getBoundingClientRect();if(r.top<8||r.top>innerHeight*.4)scrollTo({top:Math.max(0,scrollY+r.top-12),behavior:"smooth"})}
 function renderPond(fresh){const ph=!PAID?1:0,L=mem.lan.slice(-(PSLOT.length-ph)),n=L.length;
   $("pond-empty").hidden=n>0;{const m=mem.lan.length-n,e=$("pond-more");e.hidden=m<=0;e.textContent="지난 연꽃 "+m+"송이는 아래 목록에 있어요"}
@@ -1666,12 +1679,20 @@ function renderWishList(){const all=mem.lan.map((x,i)=>({x,i})).reverse();
   $("wish-list").innerHTML=all.map(({x,i})=>{const lb=lanLabel(x),ed=canEdit(x);
     if(i===editIdx&&ed)return '<article class="item"><div class="d"><span>'+esc(lb.d)+'</span><span>발원 고치기</span></div><div class="wedit"><input class="field" id="wedit-in" maxlength="30" value="'+esc(x.w)+'" aria-label="바람 고치기"><button class="btn solid" data-save="'+i+'">저장</button><button class="btn" data-cancel="1">취소</button></div></article>';
     const left=ed&&x.at?Math.max(1,Math.ceil((EDIT_MS-(Date.now()-x.at))/36e5)):0;
-    return '<article class="item" data-gi="'+i+'"><div class="d"><span>'+esc(lb.d)+(ed?' · '+(left?left+"시간 동안 고칠 수 있어요":"오늘까지 고칠 수 있어요"):"")+'</span><span>'+(ed?'<button class="link" data-edit="'+i+'">고치기</button>':(x.w?"발원":"회향"))+'</span></div><p class="v">'+esc(x.w||lb.t)+"</p></article>"}).join("");
+    return '<article class="item" data-gi="'+i+'"><div class="d"><span>'+esc(lb.d)+(ed?' · '+(left?left+"시간 동안 고칠 수 있어요":"오늘까지 고칠 수 있어요"):"")+'</span><span>'+(ed?'<button class="link" data-edit="'+i+'">고치기</button>':(x.j?"회향":"발원"))+'</span></div><p class="v">'+esc(x.w||lb.t)+"</p></article>"}).join("");
   $("wish-list").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{editIdx=+b.dataset.edit;renderWishList();const f=$("wedit-in");if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}));
   $("wish-list").querySelectorAll("[data-cancel]").forEach(b=>b.addEventListener("click",()=>{editIdx=-1;renderWishList()}));
   $("wish-list").querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.save,v=$("wedit-in").value.trim(),x=mem.lan[i];
     if(!v||!canEdit(x)){editIdx=-1;renderWishList();return}x.w=v;persist();editIdx=-1;renderPond(false)}))}
-function showWish(fresh){document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view==="wish")));
+function askHyang(){if($("view-today").hidden)return;const j=JOURNEYS[mem.cur];
+  $("hask-s").textContent=(j?j.name+" 여정을":"여정을")+" 마친 공덕으로 회향 연꽃 등 하나가 연못에 떠올라요. 마음에 품은 바람을 적으면 그 등에 함께 담겨요.";
+  $("hask-in").value="";$("hask").hidden=false;try{const c=ac();if(c){bell(c,396,0.06,5);setTimeout(()=>bell(c,528,0.06,5),450);setTimeout(()=>bell(c,660,0.05,6),900)}}catch(_){}}
+function launchHyang(w){$("hask").hidden=true;const x=mem.lan[mem.lan.length-1];if(w&&x&&x.j){x.w=w;if(!x.at)x.at=Date.now()}persist();showWish(true);$("fin-back").hidden=false}
+$("hask-go").addEventListener("click",()=>{const v=$("hask-in").value.trim();if(!v){$("hask-in").focus();return}launchHyang(v)});
+$("hask-skip").addEventListener("click",()=>launchHyang(""));
+$("hask-in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("hask-go").click()}});
+$("fin-back").addEventListener("click",()=>{$("fin-back").hidden=true;goToday();const j=JOURNEYS[mem.cur];if(j&&!$("done").hidden){renderFinish(j,true);setTimeout(()=>{const y=$("finish").getBoundingClientRect().top+window.scrollY-24;window.scrollTo({top:Math.max(0,y),behavior:RM?"auto":"smooth"})},60)}});
+function showWish(fresh){$("fin-back").hidden=true;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view==="wish")));
   ["today","record","wish","sound"].forEach(v=>$("view-"+v).hidden=v!=="wish");$("view-start").hidden=true;renderPond(fresh);window.scrollTo(0,0)}
 function launchWish(v){mem.lan.push({w:v,d:TODAY,at:Date.now()});persist();setTimeout(maybeAskLogin,4200);updWishBtn();$("wish-in").value="";updCount();$("wish-msg").hidden=false;setTimeout(()=>{$("wish-msg").hidden=true},2500);renderPond(true);
   try{const c=ac();if(c)bell(c,528,0.07,4)}catch(_){}$("pond").scrollIntoView({behavior:"smooth",block:"start"})}
