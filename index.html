@@ -68,7 +68,13 @@
 .lask-in .btn{min-width:220px;padding:12px 20px;margin-top:6px}
 .lask-in .link{font-size:14px;color:var(--ink-2)}
 .lask-in .field{width:100%;max-width:320px;box-sizing:border-box;text-align:center}
-.fin-back{width:100%;padding:13px 16px;margin:14px 0 10px}
+.moment-hint{display:none}
+body.moment header,body.moment nav,body.moment #view-wish>:not(#pond):not(#moment-hint){display:none!important}
+body.moment #view-wish{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;box-sizing:border-box;cursor:pointer;animation:fadein .7s ease both;transition:opacity .7s ease}
+body.moment #pond{width:min(100%,460px);margin:0}
+body.moment .moment-hint{display:block;margin:0;font-size:13px;color:var(--ink-2);opacity:0;animation:fadein 1s 3s ease both}
+body.moment-out #view-wish{opacity:0}
+body.moment #cap-edit,body.moment .lotus.add{display:none!important}
 .lask-n{font-size:12px;color:var(--ink-2);opacity:.7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -743,7 +749,7 @@ body.entering .app,body.entering nav,body.entering .breath{opacity:0}
         <div class="pond-cap" id="pond-cap" hidden></div><div class="pond-more" id="pond-more" hidden></div>
         <p class="pond-empty" id="pond-empty">가운데 ＋를 눌러 첫 바람을 띄워 보세요</p>
       </div>
-      <button class="btn solid fin-back" id="fin-back" hidden>여정 마무리 화면으로 →</button>
+      <p class="moment-hint" id="moment-hint" aria-hidden="true">누르면 여정 마무리로 넘어가요</p>
       
       <div class="group wish-form">
         <h2>발원하기</h2>
@@ -1687,12 +1693,17 @@ function renderWishList(){const all=mem.lan.map((x,i)=>({x,i})).reverse();
 function askHyang(){if($("view-today").hidden)return;const j=JOURNEYS[mem.cur];
   $("hask-s").textContent=(j?j.name+" 여정을":"여정을")+" 마친 공덕으로 회향 연꽃 등 하나가 연못에 떠올라요. 마음에 품은 바람을 적으면 그 등에 함께 담겨요.";
   $("hask-in").value="";$("hask").hidden=false;try{const c=ac();if(c){bell(c,396,0.06,5);setTimeout(()=>bell(c,528,0.06,5),450);setTimeout(()=>bell(c,660,0.05,6),900)}}catch(_){}}
-function launchHyang(w){$("hask").hidden=true;const x=mem.lan[mem.lan.length-1];if(w&&x&&x.j){x.w=w;if(!x.at)x.at=Date.now()}persist();showWish(true);$("fin-back").hidden=false}
+function launchHyang(w){$("hask").hidden=true;const x=mem.lan[mem.lan.length-1];if(w&&x&&x.j){x.w=w;if(!x.at)x.at=Date.now()}persist();pondMoment()}
+let momentOn=false,momentT=0;
+function pondMoment(){momentOn=true;document.body.classList.add("moment");showWish(true);const t0=Date.now();
+  $("view-wish").onclick=()=>{if(Date.now()-t0>1200)endMoment()};clearTimeout(momentT);momentT=setTimeout(endMoment,RM?2500:6500)}
+function endMoment(){if(!momentOn)return;momentOn=false;clearTimeout(momentT);$("view-wish").onclick=null;document.body.classList.add("moment-out");
+  setTimeout(()=>{document.body.classList.remove("moment","moment-out");goToday();const j=JOURNEYS[mem.cur];if(j&&!$("done").hidden){renderFinish(j,true);
+    requestAnimationFrame(()=>{const y=$("finish").getBoundingClientRect().top+window.scrollY-24;window.scrollTo({top:Math.max(0,y),behavior:"auto"})})}},RM?0:700)}
 $("hask-go").addEventListener("click",()=>{const v=$("hask-in").value.trim();if(!v){$("hask-in").focus();return}launchHyang(v)});
 $("hask-skip").addEventListener("click",()=>launchHyang(""));
 $("hask-in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("hask-go").click()}});
-$("fin-back").addEventListener("click",()=>{$("fin-back").hidden=true;goToday();const j=JOURNEYS[mem.cur];if(j&&!$("done").hidden){renderFinish(j,true);setTimeout(()=>{const y=$("finish").getBoundingClientRect().top+window.scrollY-24;window.scrollTo({top:Math.max(0,y),behavior:RM?"auto":"smooth"})},60)}});
-function showWish(fresh){$("fin-back").hidden=true;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view==="wish")));
+function showWish(fresh){document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view==="wish")));
   ["today","record","wish","sound"].forEach(v=>$("view-"+v).hidden=v!=="wish");$("view-start").hidden=true;renderPond(fresh);window.scrollTo(0,0)}
 function launchWish(v){mem.lan.push({w:v,d:TODAY,at:Date.now()});persist();setTimeout(maybeAskLogin,4200);updWishBtn();$("wish-in").value="";updCount();$("wish-msg").hidden=false;setTimeout(()=>{$("wish-msg").hidden=true},2500);renderPond(true);
   try{const c=ac();if(c)bell(c,528,0.07,4)}catch(_){}$("pond").scrollIntoView({behavior:"smooth",block:"start"})}
